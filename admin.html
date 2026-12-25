@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | Pamasko ni ninong Ry (hindi yung isa)</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css?v=7">
+</head>
+<body>
+  <header class="site-header" style="max-width: 1060px;">
+    <a class="brand-link" href="./index.html">
+      <svg class="parol-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" stroke="#E0A93E" stroke-width="2.5"></circle>
+        <path d="M32 6L37.5 23.5L56 20L42.5 32L56 44L37.5 40.5L32 58L26.5 40.5L8 44L21.5 32L8 20L26.5 23.5L32 6Z" fill="#B91C1C" stroke="#FDF6E9" stroke-width="1.5" stroke-linejoin="round"></path>
+        <circle cx="32" cy="32" r="7" fill="#E0A93E"></circle>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">Pamasko ni ninong Ry</span>
+        <span class="brand-year">Admin</span>
+      </span>
+    </a>
+
+    <div class="header-controls">
+      <a class="utility-btn" href="./index.html">Open Game</a>
+      <button type="button" class="utility-btn" id="btn-logout" hidden>Log Out</button>
+    </div>
+  </header>
+
+  <div class="preview-banner wide" id="preview-banner" role="status" hidden>
+    <strong>Local Preview Mode:</strong> Gumagamit ito ng browser <code>localStorage</code> habang wala pang Firebase keys sa <code>config.js</code>.
+  </div>
+
+  <main class="stage admin-stage">
+    <h1 class="sr-only" id="admin-page-title">Admin Sign In</h1>
+    <!-- Admin Login View -->
+    <section class="pasko-card admin-login-wrap" id="admin-login-view" aria-labelledby="heading-admin-login">
+      <div class="hero-header" style="margin-bottom: 18px;">
+        <p class="kicker">Protected Area</p>
+        <h2 id="heading-admin-login" style="font-size: 1.85rem;">Admin Sign In</h2>
+        <p class="lead">Mag-sign in gamit ang iyong Firebase Auth account para mag-generate ng codes at mag-track ng payouts.</p>
+      </div>
+
+      <div class="notice notice-info" id="preview-login-hint" style="margin-bottom: 14px;" hidden>
+        Nasa Preview Mode ka. Pindutin lang ang button sa ibaba para makita at masubukan ang dashboard.
+      </div>
+
+      <form class="form-stack" id="form-admin-login" novalidate>
+        <div class="field" id="email-field">
+          <label for="admin-email">Email</label>
+          <input type="email" id="admin-email" class="input-control" placeholder="you@example.com" autocomplete="email">
+        </div>
+
+        <div class="field" id="password-field">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" class="input-control" autocomplete="current-password">
+        </div>
+
+        <div class="notice notice-error" id="login-error" role="alert" hidden></div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="btn-admin-signin">
+          Mag-sign In
+        </button>
+      </form>
+    </section>
+
+    <!-- Admin Dashboard View -->
+    <section class="pasko-card admin-card" id="admin-dashboard-view" aria-labelledby="heading-admin-dash" hidden>
+      <div class="admin-topbar">
+        <div>
+          <h2 id="heading-admin-dash" style="font-size: 1.75rem;">Pamasko Tracker</h2>
+          <p class="field-hint" id="admin-signed-as">Signed in</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-refresh">
+          I-refresh
+        </button>
+      </div>
+
+      <div class="stats-strip" id="stats-strip" aria-label="Live summary counts">
+        <div class="stat-tile">
+          <p class="stat-label">Total Codes</p>
+          <p class="stat-value" id="stat-total">0</p>
+        </div>
+        <div class="stat-tile">
+          <p class="stat-label">Unused</p>
+          <p class="stat-value" id="stat-unused">0</p>
+        </div>
+        <div class="stat-tile">
+          <p class="stat-label">Claimed</p>
+          <p class="stat-value" id="stat-claimed">0</p>
+        </div>
+        <div class="stat-tile highlight">
+          <p class="stat-label">Total Aguinaldo</p>
+          <p class="stat-value" id="stat-amount">₱0</p>
+        </div>
+        <div class="stat-tile">
+          <p class="stat-label">Naipadala na</p>
+          <p class="stat-value" id="stat-paid">₱0</p>
+        </div>
+      </div>
+
+      <div class="grand-winners-box" id="admin-grand-winners-box" hidden>
+        <p class="grand-winners-heading" id="admin-grand-winners-heading">₱1,000 Winners</p>
+        <ul class="grand-winners-list" id="admin-grand-winners-list"></ul>
+      </div>
+
+      <!-- Generate Codes -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <h2>Gumawa ng Codes</h2>
+        </div>
+
+        <form class="generator-form" id="form-generate">
+          <div class="field">
+            <label for="gen-count">Ilang code? (1 to 20)</label>
+            <input type="number" id="gen-count" class="input-control" min="1" max="20" value="5" required>
+          </div>
+          <div class="field">
+            <label for="gen-prefix">Prefix</label>
+            <input type="text" id="gen-prefix" class="input-control" value="PASKO" maxlength="8" required>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-generate">
+            Gumawa
+          </button>
+        </form>
+
+        <div class="notice notice-error" id="gen-error" role="alert" style="margin-top: 10px;" hidden></div>
+
+        <div class="generated-output" id="generated-output" hidden>
+          <strong id="generated-heading">Mga bagong code:</strong>
+          <div class="generated-codes-list" id="generated-codes-list"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-all-codes">
+              Kopyahin Lahat
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Records Table -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <h2>Mga Code at Winners</h2>
+          <div class="filter-tabs" role="group" aria-label="Filter codes by status">
+            <button type="button" class="filter-tab is-active" data-filter="all">All</button>
+            <button type="button" class="filter-tab" data-filter="unused">Unused</button>
+            <button type="button" class="filter-tab" data-filter="in_progress">In Progress</button>
+            <button type="button" class="filter-tab" data-filter="claimed">Claimed</button>
+            <button type="button" class="filter-tab" data-filter="unpaid">Unpaid</button>
+          </div>
+        </div>
+
+        <div class="notice notice-error" id="admin-error" role="alert" style="margin-bottom: 12px;" hidden></div>
+        <div class="notice notice-success" id="admin-toast" role="status" aria-live="polite" style="margin-bottom: 12px;" hidden></div>
+
+        <div class="loading-state" id="admin-loading" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Kinukuha ang records...</span>
+        </div>
+
+        <div class="empty-state" id="admin-empty" hidden>
+          <h3>Walang records dito</h3>
+          <p>Subukan ang ibang filter o gumawa ng bagong code sa itaas.</p>
+        </div>
+
+        <div class="records-table-wrap" id="records-table-wrap" hidden>
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Status</th>
+                <th>Inaanak</th>
+                <th>Score</th>
+                <th>Premyo</th>
+                <th>E-wallet at Note</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" style="max-width: 1060px;">
+    <p>Pamasko ni ninong Ry (hindi yung isa) &middot; <a href="./index.html">Back to Game</a></p>
+  </footer>
+
+  <script type="module" src="./js/admin.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Keep plain quiz answers and Firebase project/admin files local only
+questions.private.json
+firestore.rules
+firebase.json
+.firebaserc
+.firebase/
+
+# OS noise
+.DS_Store
+Thumbs.db

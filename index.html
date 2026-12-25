@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pamasko ni ninong Ry (hindi yung isa)</title>
+  <meta name="description" content="Answer 5 random questions about Ninong Ry and spin the wheel for your Christmas pamasko!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css?v=7">
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <a class="brand-link" href="./index.html">
+      <svg class="parol-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" stroke="#E0A93E" stroke-width="2.5"></circle>
+        <path d="M32 6L37.5 23.5L56 20L42.5 32L56 44L37.5 40.5L32 58L26.5 40.5L8 44L21.5 32L8 20L26.5 23.5L32 6Z" fill="#B91C1C" stroke="#FDF6E9" stroke-width="1.5" stroke-linejoin="round"></path>
+        <circle cx="32" cy="32" r="7" fill="#E0A93E"></circle>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name" id="brand-title">Pamasko ni ninong Ry</span>
+        <span class="brand-year" id="brand-year">Pasko 2026</span>
+      </span>
+    </a>
+
+    <div class="header-controls" role="group" aria-label="Display and sound controls">
+      <button type="button" class="utility-btn" id="btn-toggle-snow" aria-pressed="false" aria-label="Pause falling snow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"></path>
+        </svg>
+        <span id="snow-label">Snow: On</span>
+      </button>
+      <button type="button" class="utility-btn" id="btn-toggle-sound" aria-pressed="false" aria-label="Mute sound effects">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="sound-label">Sound: On</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="preview-banner" id="preview-banner" role="status" hidden>
+    <strong>Preview Mode:</strong> Wala pang Firebase keys sa <code>config.js</code>. Try <strong>PASKO-DEMO</strong> (unused) or <strong>PASKO-DONE</strong> (claimed).
+  </div>
+
+  <main class="stage">
+    <div class="pasko-card">
+      <div class="loading-state" id="app-loading" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Wait lang, checking your pamasko...</span>
+      </div>
+
+      <!-- STEP 1: Code & Name Entry -->
+      <section class="view is-active" id="view-entry" aria-labelledby="heading-entry">
+        <div class="hero-header">
+          <svg class="parol-hero" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="36" stroke="#C58B2A" stroke-width="2"></circle>
+            <circle cx="40" cy="40" r="31" stroke="#C58B2A" stroke-width="1" stroke-dasharray="3 4"></circle>
+            <path d="M40 8L46.5 29L68 25L51.5 40L68 55L46.5 51L40 72L33.5 51L12 55L28.5 40L12 25L33.5 29L40 8Z" fill="#B91C1C" stroke="#133C2D" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M40 19L44 33L58 31L47 40L58 49L44 47L40 61L36 47L22 49L33 40L22 31L36 33L40 19Z" fill="#FDF6E9"></path>
+            <circle cx="40" cy="40" r="6" fill="#C58B2A"></circle>
+          </svg>
+          <p class="kicker" id="sender-kicker">Merry Christmas, Inaanak!</p>
+          <h1 id="heading-entry">Pamasko ni ninong Ry (hindi yung isa)</h1>
+          <p class="lead" id="entry-subtitle">Answer 5 random questions about Ninong Ry para lumaki ang chance mo sa ₱1,000!</p>
+        </div>
+
+        <form class="form-stack" id="form-code" novalidate>
+          <div class="field">
+            <label for="input-code">Enter your secret code</label>
+            <input
+              type="text"
+              id="input-code"
+              name="code"
+              class="input-control input-code"
+              placeholder="e.g. PASKO-7K2M"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="20"
+              required
+            >
+            <p class="field-hint">One code, one try lang. If you refresh, tuloy lang kung saan ka natapos.</p>
+          </div>
+
+          <div class="notice notice-error" id="code-error" role="alert" hidden></div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btn-check-code">
+            Check Code
+          </button>
+        </form>
+
+        <div class="name-panel" id="name-panel" hidden>
+          <div class="notice notice-success" id="code-valid-msg">
+            Legit yung code na <strong id="validated-code-label"></strong>! Drop your name to start.
+          </div>
+
+          <form class="form-stack" id="form-name" style="margin-top: 14px;" novalidate>
+            <div class="field">
+              <label for="input-name">Your name or nickname</label>
+              <input
+                type="text"
+                id="input-name"
+                name="godchildName"
+                class="input-control"
+                placeholder="e.g. Marco"
+                maxlength="60"
+                autocomplete="name"
+                required
+              >
+            </div>
+
+            <div class="notice notice-error" id="name-error" role="alert" hidden></div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" style="flex: 1;" id="btn-start-quiz">
+                Let's Go!
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-change-code">
+                Change
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- STEP 2: Quiz View (Choice, Typed Keyword & Follow-up Bonus) -->
+      <section class="view" id="view-quiz" aria-labelledby="quiz-question-text">
+        <div class="progress-header">
+          <span id="quiz-progress-label">Question 1 of 5</span>
+          <span id="quiz-score-live">Score: 0</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="quiz-progress-bar">
+          <div class="progress-fill" id="quiz-progress-fill"></div>
+        </div>
+
+        <h2 class="quiz-question" id="quiz-question-text">Loading question...</h2>
+
+        <!-- Multiple choice options OR typed answer input rendered here -->
+        <div class="options-list" id="quiz-options"></div>
+
+        <form class="text-answer-form" id="quiz-text-form" hidden novalidate>
+          <label class="sr-only" for="quiz-text-input">Type your answer</label>
+          <input
+            type="text"
+            id="quiz-text-input"
+            class="input-control"
+            placeholder="Type your answer..."
+            autocomplete="off"
+            maxlength="80"
+          >
+          <button type="submit" class="btn btn-secondary btn-block" id="btn-quiz-text-submit">
+            Submit Answer
+          </button>
+        </form>
+
+        <div class="notice quiz-feedback" id="quiz-feedback" role="status" aria-live="polite" hidden></div>
+
+        <!-- Follow-up bonus question panel -->
+        <div class="followup-panel" id="followup-panel" hidden>
+          <p class="followup-kicker" id="followup-kicker">Bonus Question! (+3% chance sa ₱1,000)</p>
+          <h3 class="followup-question" id="followup-question-text"></h3>
+
+          <div class="options-list" id="followup-options"></div>
+
+          <form class="text-answer-form" id="followup-text-form" hidden novalidate>
+            <label class="sr-only" for="followup-text-input">Type bonus answer</label>
+            <input
+              type="text"
+              id="followup-text-input"
+              class="input-control"
+              placeholder="Type your bonus answer..."
+              autocomplete="off"
+              maxlength="80"
+            >
+            <button type="submit" class="btn btn-primary btn-block" id="btn-followup-text-submit">
+              Lock Bonus Answer
+            </button>
+          </form>
+
+          <button type="button" class="btn btn-outline btn-block" id="btn-followup-skip" style="margin-top: 10px;">
+            Skip Bonus
+          </button>
+
+          <div class="notice quiz-feedback" id="followup-feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="notice notice-error" id="quiz-error" role="alert" style="margin-top: 12px;" hidden></div>
+
+        <div class="btn-row" style="margin-top: 18px;" id="quiz-next-wrap" hidden>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-quiz-next">
+            Next Question
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Dynamic Aguinaldo Wheel -->
+      <section class="view" id="view-wheel" aria-labelledby="heading-wheel">
+        <div class="hero-header" style="margin-bottom: 14px;">
+          <p class="kicker" id="wheel-greeting">Ready ka na?</p>
+          <h2 id="heading-wheel">Spin the Wheel!</h2>
+        </div>
+
+        <div class="score-summary">
+          <div>
+            <div class="score-number" id="wheel-score-pct">0%</div>
+            <p class="score-detail" id="wheel-score-detail">0 / 5 correct</p>
+          </div>
+          <div class="grand-chance-box">
+            <p class="grand-chance-label" id="grand-chance-label">Chance sa ₱1,000</p>
+            <p class="grand-chance-value" id="grand-chance-value">1%</p>
+            <span class="bonus-pill-note" id="wheel-bonus-note" hidden></span>
+            <span class="grand-winner-note" id="grand-winner-note" hidden></span>
+          </div>
+        </div>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheel-canvas" width="340" height="340" aria-label="Aguinaldo cash prize wheel">
+            Aguinaldo Wheel canvas. Tap the button below to spin.
+          </canvas>
+        </div>
+
+        <div class="chance-legend" id="chance-legend" aria-label="Prize slice probabilities"></div>
+
+        <div class="grand-winners-box" id="grand-winners-box" hidden>
+          <p class="grand-winners-heading" id="grand-winners-heading">₱1,000 Winners</p>
+          <ul class="grand-winners-list" id="grand-winners-list"></ul>
+        </div>
+
+        <div class="notice notice-error" id="wheel-error" role="alert" style="margin-bottom: 12px;" hidden></div>
+
+        <button type="button" class="btn btn-primary btn-block" id="btn-spin">
+          Spin the Wheel!
+        </button>
+
+        <button type="button" class="btn btn-secondary btn-block" id="btn-open-win-dialog" hidden>
+          Open Prize Form
+        </button>
+      </section>
+
+      <!-- Direct Win & Claim Dialog (opens automatically after wheel stops) -->
+      <dialog class="win-dialog" id="win-dialog" aria-labelledby="claim-prize-amount">
+        <div class="win-dialog-inner">
+          <button type="button" class="dialog-close-btn" id="btn-close-dialog" aria-label="Close prize dialog">&times;</button>
+
+          <div class="prize-banner" style="padding-right: 48px;">
+            <p class="prize-banner-label">Boom! Nanalo ka ng</p>
+            <h2 class="prize-banner-amount" id="claim-prize-amount">₱0</h2>
+            <p class="prize-banner-note" id="claim-prize-note">Drop your GCash or Maya details para ma-send ni Ninong Ry agad.</p>
+          </div>
+
+          <form class="form-stack" id="form-claim" novalidate>
+            <fieldset class="wallet-group">
+              <legend id="heading-claim">Pick your E-wallet</legend>
+              <div class="wallet-options">
+                <label class="wallet-option" for="wallet-gcash">
+                  <input type="radio" id="wallet-gcash" name="walletType" value="GCash" checked>
+                  <span>GCash</span>
+                </label>
+                <label class="wallet-option" for="wallet-maya">
+                  <input type="radio" id="wallet-maya" name="walletType" value="Maya">
+                  <span>Maya</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="input-wallet-number">Mobile Number (11 digits)</label>
+              <input
+                type="tel"
+                id="input-wallet-number"
+                name="walletNumber"
+                class="input-control"
+                placeholder="09171234567"
+                inputmode="numeric"
+                maxlength="11"
+                required
+              >
+              <p class="field-hint">Double-check your number (starts with 09).</p>
+            </div>
+
+            <div class="field">
+              <label for="input-wallet-name">Account Name</label>
+              <input
+                type="text"
+                id="input-wallet-name"
+                name="walletAccountName"
+                class="input-control"
+                placeholder="Juan Dela Cruz"
+                maxlength="80"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="input-thank-note">Quick message kay Ninong Ry (optional)</label>
+              <textarea
+                id="input-thank-note"
+                name="thankYouNote"
+                class="textarea-control"
+                placeholder="Merry Christmas po!"
+                maxlength="300"
+              ></textarea>
+            </div>
+
+            <div class="notice notice-error" id="claim-error" role="alert" hidden></div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-submit-claim">
+              Send Details
+            </button>
+          </form>
+        </div>
+      </dialog>
+
+      <!-- STEP 5: Final Receipt / Aguinaldo Ticket -->
+      <section class="view" id="view-receipt" aria-labelledby="heading-receipt">
+        <div class="hero-header" style="margin-bottom: 10px;">
+          <p class="kicker">Locked in na!</p>
+          <h2 id="heading-receipt">Merry Christmas, <span id="receipt-name">Inaanak</span>!</h2>
+          <p class="lead">Take a screenshot if you want. Isesend na ni Ninong Ry sa e-wallet mo soon.</p>
+        </div>
+
+        <div class="receipt-ticket">
+          <dl class="receipt-rows">
+            <div class="receipt-row">
+              <dt>Code</dt>
+              <dd id="receipt-code" class="code-mono"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Quiz Score</dt>
+              <dd id="receipt-score"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Aguinaldo</dt>
+              <dd id="receipt-prize" style="font-family: var(--font-display); font-size: 1.35rem; color: var(--crimson);"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>E-wallet</dt>
+              <dd id="receipt-wallet"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Account Name</dt>
+              <dd id="receipt-account-name"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>Status</dt>
+              <dd><span class="status-tag status-claimed" id="receipt-status-tag">Waiting for transfer</span></dd>
+            </div>
+          </dl>
+          <div class="receipt-note" id="receipt-note-box" hidden>
+            <strong>Note mo:</strong> <span id="receipt-note-text"></span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-outline btn-block" id="btn-use-another">
+          Use another code
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p id="footer-copy">Merry Christmas 2026 mula kay Ninong Ry (hindi yung isa)</p>
+  </footer>
+
+  <script type="module" src="./js/app.js?v=7"></script>
+</body>
+</html>
