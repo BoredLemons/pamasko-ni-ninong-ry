@@ -336,6 +336,11 @@ function showError(el, message) {
   }
 }
 
+function formatErr(err) {
+  if (!err) return "unknown";
+  return err.code || err.message || String(err);
+}
+
 function showView(name) {
   els.appLoading.hidden = true;
   Object.entries(els.views).forEach(([key, section]) => {
@@ -809,7 +814,8 @@ async function persistQuizStep(result, bonusDelta) {
     els.btnQuizNext.focus();
   } catch (err) {
     console.error("Error saving quiz answer:", err);
-    showError(els.quizError, "Couldn't save your answer. Refresh and try again!");
+    const diag = `${formatErr(err)} | q=${nextIndex}/${total}, sc=${nextScoreCount}, bw=${nextBonus}, pct=${scorePercent}, st=${currentRecord?.status}`;
+    showError(els.quizError, `Couldn't save your answer (${diag}). Refresh and try again!`);
   }
 }
 
@@ -981,7 +987,10 @@ function handleSpin() {
         }, 900);
       } catch (err) {
         console.error("Error recording spin result:", err);
-        showError(els.wheelError, "Couldn't save your spin result. Please refresh.");
+        showError(
+          els.wheelError,
+          `Couldn't save your spin result (${formatErr(err)}). Please refresh.`
+        );
         els.btnSpin.disabled = false;
         els.btnSpin.textContent = "Try Again";
       }
@@ -1053,7 +1062,7 @@ async function handleClaimSubmit(event) {
     routeFromRecord(updated);
   } catch (err) {
     console.error("Error submitting payout details:", err);
-    showError(els.claimError, "Couldn't save your details. Try again!");
+    showError(els.claimError, `Couldn't save your details (${formatErr(err)}). Try again!`);
     els.btnSubmitClaim.disabled = false;
     els.btnSubmitClaim.textContent = "Send Details";
   }
