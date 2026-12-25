@@ -653,7 +653,10 @@ function afterMainAnswered(result) {
   } else {
     sound.playWrong();
     els.quizFeedback.className = "notice notice-error quiz-feedback";
-    els.quizFeedback.textContent = "Awts, mali! Bawi sa next question!";
+    const isLast = (currentRecord?.answers?.length || 0) + 1 >= getRunQuestions(currentRecord).length;
+    els.quizFeedback.textContent = isLast
+      ? "Awts, mali! Okay lang, spin na tayo!"
+      : "Awts, mali! Bawi sa next question!";
   }
 
   if (isCorrect && question.followUp) {
